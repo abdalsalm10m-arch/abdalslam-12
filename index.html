@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('service-worker.js');
+  }
+</script>
+</head>
+<body>
+
+    <!-- شاشة الدخول -->
+    <div class="splash-screen" id="splashScreen">
+        <div class="splash-content">
+            <img src="logo.png" alt="شعار" class="logo-img" id="logoImg" onerror="this.style.display='none'; document.getElementById('logoEmoji').style.display='block';">
+        
+            
+            <p>تحدي المعرفة الإعلامية</p>
+            
+            <div class="stats-row">
+                <div class="stat-box">
+                    <span class="stat-icon">🏆</span>
+                    <span class="stat-label">أعلى نتيجة</span>
+                    <span class="stat-value" id="highScoreDisplay">0</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-icon">🔥</span>
+                    <span class="stat-label">أفضل ستريك</span>
+                    <span class="stat-value" id="bestStreakDisplay">0</span>
+                </div>
+            </div>
+
+            <div class="category-buttons">
+                <button class="category-btn libya-btn" onclick="selectMode('libya')">
+                    🇱🇾 إعلام ليبي
+                </button>
+                <button class="category-btn arab-btn" onclick="selectMode('arab')">
+                    🌍 إعلام عربي
+                </button>
+                <button class="category-btn world-btn" onclick="selectMode('world')">
+                    🌎 إعلام عالمي
+                </button>
+                <button class="category-btn all-btn" onclick="selectMode('all')">
+                    🎯 جميع الأسئلة
+                </button>
+                <button class="category-btn versus-btn" onclick="selectMode('versus')">
+                    ⚔️ انت وصاحبك
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- شاشة تحدي الصديقين -->
+    <div class="versus-screen" id="versusScreen" style="display: none;">
+        <div class="versus-content">
+            <h2>⚔️ انت وصاحبك</h2>
+            <p>يلعب كل لاعب 5 أسئلة!</p>
+            
+            <div class="player-setup">
+                <div class="player-card">
+                    <h3>👤 اللاعب 1</h3>
+                    <input type="text" id="player1Name" placeholder="اسم اللاعب 1" class="player-input">
+                </div>
+                <div class="vs-circle">VS</div>
+                <div class="player-card">
+                    <h3>👤 اللاعب 2</h3>
+                    <input type="text" id="player2Name" placeholder="اسم اللاعب 2" class="player-input">
+                </div>
+            </div>
+            <button class="start-versus-btn" onclick="startVersus()">بدي</button>
+            <button class="back-btn-secondary" onclick="goHome()">↩ رد</button>
+        </div>
+    </div>
+
+    <!-- التطبيق الرئيسي -->
+    <div class="app-container" id="mainApp" style="display: none;">
+
+        <!-- الرأس -->
+        <div class="header">
+            <button class="back-btn" onclick="confirmQuit()">↩ رد</button>
+            <div class="header-info">
+                <span class="category-badge" id="categoryBadge"></span>
+                <span class="question-counter" id="questionCounter"></span>
+            </div>
+            <div class="header-right">
+                <div class="lives-container" id="livesContainer">
+                    🎤🎤🎤🎤🎤
+                </div>
+                <div class="streak-badge" id="streakBadge" style="display: none;">
+                    🔥 <span id="streakCount">0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- شريط التقدم -->
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <!-- السؤال -->
+        <div class="quiz-box">
+            <h2 id="question-text">جاري تحميل السؤال...</h2>
+            <div id="answer-buttons" class="btn-grid"></div>
+            <div id="explanation" class="explanation-box" style="display: none;"></div>
+        </div>
+
+        <!-- أزرار المساعدة والتالي -->
+        <div class="action-row">
+            <button id="help-btn" class="help-btn" onclick="useHelp()">
+                💡 اعزق اجابتين<span id="helpCount">(1)</span>
+            </button>
+            <button id="next-btn" class="next-btn" style="display: none;">الي بعده →</button>
+        </div>
+
+        <!-- النتيجة -->
+        <div id="score-display" class="score-display">
+            النتيجة: <span id="score">0</span>
+        </div>
+    </div>
+
+    <!-- شاشة النتيجة النهائية -->
+    <div class="result-screen" id="resultScreen" style="display: none;">
+        <div class="result-content">
+            <div class="result-emoji" id="resultEmoji"></div>
+            <h1 id="resultTitle"></h1>
+            <div class="result-score" id="resultScore"></div>
+            <div class="result-stats">
+                <span>🔥 أطول ستريك: <strong id="resultStreak">0</strong></span>
+                <span>🏆 أعلى نتيجة: <strong id="resultHighScore">0</strong></span>
+            </div>
+            <p class="result-message" id="resultMessage"></p>
+            
+            <!-- قسم التواصل -->
+            <div class="contact-section">
+                <hr style="margin: 25px 0; border: 1px solid #eee;">
+                <p style="color: #555; margin-bottom: 10px;">📬 تواصل معي</p>
+                <a href="mailto:jnralj93@gmail.com" class="email-btn">
+                    ✉️ راسلني عبر الإيميل
+                </a>
+            </div>
+            
+            <div class="result-buttons">
+                <button onclick="goHome()">↩ الأقسام</button>
+                <button class="retry-btn" onclick="retryQuiz()">🔄 عاود </button>
+                <button class="share-btn" onclick="shareResult()">📤 من هنا ادز</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- شاشة نتيجة التحدي -->
+    <div class="versus-result-screen" id="versusResultScreen" style="display: none;">
+        <div class="result-content">
+            <h1>⚔️ نتيجة التحدي</h1>
+            <div class="versus-result-cards">
+                <div class="versus-player-result" id="player1Result"></div>
+                <div class="versus-vs">VS</div>
+                <div class="versus-player-result" id="player2Result"></div>
+            </div>
+            <h2 id="versusWinner"></h2>
+            <button onclick="goHome()">↩ رد</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
